@@ -16,7 +16,7 @@ h1{font-size:clamp(2rem,5vw,3.4rem);margin:8px 0;color:#1d4ed8}
 .stat{background:#fff;border:2px solid #bfdbfe;border-radius:18px;padding:12px 22px;min-width:145px;box-shadow:0 5px 15px #1e40af12}
 .stat strong{display:block;font-size:1.9rem;color:#1d4ed8}.stat span{font-size:.9rem;color:#475569}
 .stage{background:#fff;border:4px solid #93c5fd;border-radius:28px;min-height:360px;display:grid;place-items:center;padding:22px;box-shadow:0 12px 30px #1e40af18}
-#picture{width:min(82vw,640px);aspect-ratio:1.35;background-image:url('assets/bingo-illustrations.webp');background-size:1000% 900%;background-repeat:no-repeat;background-position:0 0;border-radius:18px;visibility:hidden;box-shadow:0 5px 18px #1e40af20}
+#picture{width:min(82vw,640px);aspect-ratio:4 / 3;background-image:url('assets/bingo-illustrations.webp');background-size:1000% 900%;background-repeat:no-repeat;background-position:0 0;border-radius:18px;visibility:hidden;box-shadow:0 5px 18px #1e40af20}
 #hint{color:#64748b;font-size:1rem;margin-top:8px}
 .controls{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:24px 0}
 button{border:0;border-radius:18px;padding:16px 28px;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #1e3a8a;transition:transform .12s,filter .12s}
@@ -81,7 +81,21 @@ draw.addEventListener('click',()=>{
   const index=Math.floor(Math.random()*remaining.length);
   const item=remaining.splice(index,1)[0];
   used.push(item.name);
-  picture.style.backgroundPosition=(item.col/9*100)+'% '+(item.row/8*100)+'%';
+  const xBounds=[[0,158],[164,326],[334,480],[487,636],[642,786],[795,936],[948,1090],[1101,1239],[1247,1387],[1393,1536]];
+  const yBounds=[[0,130],[139,265],[272,391],[399,501],[517,628],[635,735],[740,829],[833,924],[932,1024]];
+  const [x0,x1]=xBounds[item.col];
+  const [y0,y1]=yBounds[item.row];
+  const crop=document.createElement('canvas');
+  crop.width=x1-x0-2; crop.height=y1-y0-2;
+  const ctx=crop.getContext('2d');
+  const sheetImage=new Image();
+  sheetImage.onload=()=>{
+    ctx.drawImage(sheetImage,x0+1,y0+1,crop.width,crop.height,0,0,crop.width,crop.height);
+    picture.style.backgroundImage='url('+crop.toDataURL('image/png')+')';
+    picture.style.backgroundSize='100% 100%';
+    picture.style.backgroundPosition='center';
+  };
+  sheetImage.src='assets/bingo-illustrations.webp';
   picture.style.visibility='visible';
   hint.textContent='';
   notice.textContent=remaining.length ? '¡Busca esta imagen en tu cartón!' : '¡Ronda terminada! Ya salieron todas las imágenes.';
