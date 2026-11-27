@@ -7,7 +7,8 @@
 <title>Bingo Visual</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172554;background:#eaf4ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fff 0,#eaf4ff 55%,#dbeafe 100%)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fff 0,#eaf4ff 55%,#dbeafe 100%)}
 main{max-width:1050px;margin:auto;padding:28px 18px 40px;text-align:center}
 h1{font-size:clamp(2rem,5vw,3.4rem);margin:8px 0;color:#1d4ed8}
 .subtitle{margin:0 0 22px;color:#475569;font-size:1.05rem}
@@ -15,62 +16,54 @@ h1{font-size:clamp(2rem,5vw,3.4rem);margin:8px 0;color:#1d4ed8}
 .stat{background:#fff;border:2px solid #bfdbfe;border-radius:18px;padding:12px 22px;min-width:145px;box-shadow:0 5px 15px #1e40af12}
 .stat strong{display:block;font-size:1.9rem;color:#1d4ed8}.stat span{font-size:.9rem;color:#475569}
 .stage{background:#fff;border:4px solid #93c5fd;border-radius:28px;min-height:360px;display:grid;place-items:center;padding:22px;box-shadow:0 12px 30px #1e40af18}
-#picture{font-size:clamp(8rem,25vw,13rem);line-height:1.1;min-height:210px;display:grid;place-items:center}
+#picture{width:min(82vw,620px);aspect-ratio:1.5;background-image:url('assets/bingo-illustrations.webp');background-size:1000% 900%;background-repeat:no-repeat;border-radius:18px;visibility:hidden;box-shadow:0 5px 18px #1e40af20}
 #hint{color:#64748b;font-size:1rem;margin-top:8px}
 .controls{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:24px 0}
 button{border:0;border-radius:18px;padding:16px 28px;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #1e3a8a;transition:transform .12s,filter .12s}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #1e3a8a}
-#draw{background:#7c3aed;color:#fff;min-width:230px}#reset{background:#16a34a;color:white;box-shadow:0 5px 0 #166534}
+#draw{background:#7c3aed;color:#fff;min-width:230px}
+#reset{background:#16a34a;color:white;box-shadow:0 5px 0 #166534}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .notice{font-weight:700;color:#1d4ed8;min-height:28px}
 footer{margin-top:24px;color:#64748b;font-size:.85rem}
-@media(max-width:520px){main{padding:18px 12px}.stage{min-height:290px}.stat{min-width:120px;padding:10px 15px}}
+@media(max-width:520px){main{padding:18px 12px}.stage{min-height:290px;padding:12px}.stat{min-width:120px;padding:10px 15px}#picture{width:min(82vw,460px)}}
 </style>
 </head>
 <body>
 <main>
-  <h1>🎉 Bingo Visual 🎉</h1>
+  <h1>Bingo Visual</h1>
   <p class="subtitle">¡Mira la imagen y encuentra la palabra en tu cartón!</p>
   <section class="stats" aria-live="polite">
     <div class="stat"><strong id="used">0</strong><span>Imágenes utilizadas</span></div>
-    <div class="stat"><strong id="remaining">85</strong><span>Imágenes restantes</span></div>
+    <div class="stat"><strong id="remaining">87</strong><span>Imágenes restantes</span></div>
   </section>
   <section class="stage" aria-live="polite" aria-label="Imagen sorteada">
     <div>
-      <div id="picture">🎲</div>
+      <div id="picture" role="img" aria-label="Imagen sorteada"></div>
       <div id="hint">Presiona el botón para comenzar</div>
     </div>
   </section>
   <div class="controls">
-    <button id="draw">🎲 Siguiente imagen</button>
-    <button id="reset">↻ Reiniciar ronda</button>
+    <button id="draw">Siguiente imagen</button>
+    <button id="reset">Reiniciar ronda</button>
   </div>
   <div class="notice" id="notice" role="status"></div>
   <footer>Las imágenes no se repiten durante una misma ronda.</footer>
 </main>
 <script>
-const items = [
-  ["Ice cream","🍦"],["Elbow","💪"],["Fennec","🦊"],["Ocean","🌊"],["Hands","👐"],
-  ["Sun","☀️"],["Camel","🐪"],["Angry","😠"],["Mouth","👄"],["Cassava","🥔"],
-  ["Savanna","🦒"],["Chicken","🐓"],["Spring","🌸"],["Forest","🌲"],["Moon","🌙"],
-  ["Rain","🌧️"],["Fall","🍂"],["Tomato","🍅"],["Scissors","✂️"],["Donkey","🫏"],
-  ["Glue","🧴"],["Farm","🚜"],["Happy","😃"],["Eraser","🧽"],["Guava","🍈"],
-  ["Nose","👃"],["Winter","❄️"],["Tree","🌳"],["Penguin","🐧"],["Lion","🦁"],
-  ["Hippo","🦛"],["Knees","🦵"],["Neck","🧣"],["Sea Turtle","🐢"],["Wolf","🐺"],
-  ["Horse","🐎"],["Cow","🐄"],["Feet","🦶"],["Shark","🦈"],["Bear","🐻"],
-  ["Frog","🐸"],["Pen","🖊️"],["Whale","🐋"],["Grapes","🍇"],["Snake","🐍"],
-  ["Giraffe","🦒"],["Pineapple","🍍"],["Polar Region","🐻‍❄️"],["Ears","👂"],["Octopus","🐙"],
-  ["Shoulders","🧍"],["Hair","💇"],["Eyes","👀"],["Court","🏀"],["Dolphin","🐬"],["Onion","🧅"],
-  ["Lettuce","🥬"],["Banana","🍌"],["Cookies","🍪"],["Soda","🥤"],["Elephant","🐘"],
-  ["Seal","🦭"],["Zebra","🦓"],["Pencil","✏️"],["Beans","🫘"],["Snow","☃️"],
-  ["Potato","🥔"],["Scared","😨"],["Arms","💪"],["Fish","🐟"],["Summer","🏖️"],
-  ["Disgusted","🤢"],["Ball","⚽"],["Legs","🦵"],["Strawberry","🍓"],["Scorpion","🦂"],
-  ["Rabbit","🐰"],["Desert","🏜️"],["Cloud","☁️"],["Eagle","🦅"],["Duck","🦆"],
-  ["Lentils","🫘"],["Ruler","📏"],["Head","🙂"],["Owl","🦉"],["Fox","🦊"],
-  ["Pencil","✏️"]
+const names = [
+  "Ice cream","Elbow","Fennec","Ocean","Hands","Sun","Camel","Angry","Mouth","Cassava",
+  "Savanna","Chicken","Spring","Forest","Moon","Rain","Fall","Tomato","Scissors","Donkey",
+  "Glue","Farm","Happy","Eraser","Guava","Nose","Winter","Tree","Penguin","Lion",
+  "Hippo","Knees","Neck","Sea Turtle","Wolf","Horse","Cow","Feet","Shark","Bear",
+  "Frog","Pen","Whale","Grapes","Snake","Giraffe","Pineapple","Polar Region","Ears","Octopus",
+  "Shoulders","Hair","Court","Dolphin","Onion","Lettuce","Banana","Cookies","Soda","Elephant",
+  "Seal","Zebra","Pencil","Beans","Snow","Potato","Scared","Arms","Fish","Summer",
+  "Disgusted","Ball","Legs","Strawberry","Scorpion","Rabbit","Desert","Cloud","Eagle","Duck",
+  "Pet food","Ruler","Head","Owl","Fox","Eyes","Sad"
 ];
-const unique = [...new Map(items.map(([name,icon])=>[name,[name,icon]])).values()];
-let remaining = [...unique];
+const allItems = names.map((name,index)=>({name,col:index%10,row:Math.floor(index/10)}));
+let remaining = [...allItems];
 let used = [];
 const picture = document.getElementById('picture');
 const hint = document.getElementById('hint');
@@ -86,16 +79,17 @@ function update(){
 draw.addEventListener('click',()=>{
   if(!remaining.length)return;
   const index=Math.floor(Math.random()*remaining.length);
-  const [name,icon]=remaining.splice(index,1)[0];
-  used.push(name);
-  picture.textContent=icon;
-  hint.textContent=''; // The word is intentionally never displayed.
+  const item=remaining.splice(index,1)[0];
+  used.push(item.name);
+  picture.style.backgroundPosition=(item.col/9*100)+'% '+(item.row/8*100)+'%';
+  picture.style.visibility='visible';
+  hint.textContent='';
   notice.textContent=remaining.length ? '¡Busca esta imagen en tu cartón!' : '¡Ronda terminada! Ya salieron todas las imágenes.';
   update();
 });
 document.getElementById('reset').addEventListener('click',()=>{
-  remaining=[...unique];used=[];
-  picture.textContent='🎲';
+  remaining=[...allItems];used=[];
+  picture.style.visibility='hidden';
   hint.textContent='Presiona el botón para comenzar';
   notice.textContent='¡Nueva ronda lista!';
   update();
